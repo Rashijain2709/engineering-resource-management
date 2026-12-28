@@ -1,13 +1,15 @@
 import express from 'express';
 import cors from 'cors';
 
-import { config } from './config';
+import { config, settingProblems } from './config';
 import { connectDb } from './db';
 import { errorHandler, wrap } from './middleware/errors';
 import authRoutes from './routes/auth';
 import engineerRoutes from './routes/engineers';
 import projectRoutes from './routes/projects';
 import assignmentRoutes from './routes/assignments';
+
+for (const problem of settingProblems()) console.error(problem);
 
 const app = express();
 app.disable('x-powered-by');
