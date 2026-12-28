@@ -9,6 +9,7 @@ import { useAuth } from './store/auth';
 
 const App = () => {
   const { token, user } = useAuth();
+  const isManager = user?.role === 'manager';
 
   return (
     <Router>
@@ -33,11 +34,11 @@ const App = () => {
               }
             />
             {/* Protected role-based dashboards */}
-            <Route path="/manager" element={<ManagerDashboard />} />
-            <Route path="/engineer" element={<EngineerDashboard />} />
+            <Route path="/manager" element={isManager ? <ManagerDashboard /> : <Navigate to="/" replace />} />
+            <Route path="/engineer" element={isManager ? <Navigate to="/" replace /> : <EngineerDashboard />} />
 
             {/* Shared protected routes */}
-            <Route path="/assignments" element={<Assignments />} />
+            <Route path="/assignments" element={isManager ? <Assignments /> : <Navigate to="/" replace />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/profile" element={<Profile />} />
 

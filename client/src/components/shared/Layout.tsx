@@ -7,10 +7,10 @@ const Layout = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
 
   return (
-    <div className="flex h-screen">
+    <div className="flex flex-col md:flex-row md:h-screen">
       {/* Sidebar */}
-      <aside className="w-64 bg-gray-800 text-white flex flex-col justify-between p-4">
-        <div className="space-y-2">
+      <aside className="w-full md:w-64 shrink-0 bg-gray-800 text-white flex flex-col justify-between gap-3 p-4">
+        <div className="flex flex-wrap gap-2 md:block md:space-y-2">
           {/* Shared: Profile */}
           <NavLink
             to="/profile"
@@ -88,7 +88,14 @@ const Layout = ({ children }: { children: ReactNode }) => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 overflow-y-auto bg-gray-50">{children}</main>
+      <main className="flex-1 min-w-0 p-2 md:p-6 overflow-y-auto bg-gray-50">
+        {user?.isDemo && (
+          <p className="max-w-3xl mx-auto mt-2 rounded bg-amber-100 text-amber-900 px-4 py-2 text-sm">
+            You are using a demo account. Look around freely; changes are not saved.
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 };

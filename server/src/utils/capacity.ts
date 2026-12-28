@@ -1,26 +1,18 @@
 import { Assignment } from '../models/Assignment';
-import { User } from '../models/User';
 
-export const getAvailableCapacity = async (engineerId: string) => {
-  const engineer = await User.findById(engineerId);
-  if (!engineer) throw new Error('Engineer not found');
-
-  const activeAssignments = await Assignment.find({
-    engineerId,
-    endDate: { $gte: new Date() }
+/** Allocation per engineer, counting only assignments that are running today. */
+export const getAllocations = async (engineerIds: unknown[]) => {
+  const now = new Date();
+  const active = await Assignment.find({
+    engineerId: { $in: engineerIds },
+    startDate: { $lte: now },
+    endDate: { $gte: now },
   });
 
-  const totalAllocated = activeAssignments.reduce(
-    (sum, a) => sum + (a.allocationPercentage ?? 0),
-    0
-  );
-
-  return (engineer.maxCapacity ?? 0) - totalAllocated;
-};
-
-export const findSuitableEngineers = async (requiredSkills: string[]) => {
-  const allEngineers = await User.find({ role: 'engineer' });
-  return allEngineers.filter(engineer =>
-    requiredSkills.some(skill => engineer.skills.includes(skill))
-  );
+  const totals = new Map<string, number>();
+  for (const a of active) {
+    const id = String(a.engineerId);
+    totals.set(id, (totals.get(id) ?? 0) + (a.allocationPercentage ?? 0));
+  }
+  return totals;
 };

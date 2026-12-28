@@ -1,49 +1,30 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { Project } from '../models/Project';
+import { AuthRequest } from '../middleware/auth';
+import { pick } from '../utils/pick';
 
-export const getAllProjects = async (_req: Request, res: Response) => {
-  const projects = await Project.find();
-  res.json(projects);
+const FIELDS = ['name', 'description', 'requiredSkills', 'status', 'teamSize', 'startDate', 'endDate'];
+
+export const getAllProjects = async (_req: AuthRequest, res: Response) => {
+  res.json(await Project.find());
 };
 
-export const getProjectById = async (req: Request, res: Response) => {
+export const getProjectById = async (req: AuthRequest, res: Response) => {
   const project = await Project.findById(req.params.id);
-  if (!project) return res.status(404).send('Project not found');
+  if (!project) return res.status(404).json({ message: 'Project not found' });
   res.json(project);
 };
 
-export const createProject = async (req: Request, res: Response) => {
-  try {
-    const {
-      name,
-      description,
-      requiredSkills,
-      status,
-      teamSize,
-      managerId,
-      startDate,
-      endDate,
-    } = req.body;
+export const createProject = async (req: AuthRequest, res: Response) => {
+  const project = await Project.create({ ...pick(req.body, FIELDS), managerId: req.user!.id });
+  res.status(201).json(project);
+};
 
-    if (!name || !description || !requiredSkills || !status || !teamSize || !managerId) {
-      return res.status(400).json({ message: 'Missing required fields' });
-    }
-
-    const project = new Project({
-      name,
-      description,
-      requiredSkills,
-      status,
-      teamSize,
-      managerId,
-      startDate,
-      endDate,
-    });
-
-    await project.save();
-    res.status(201).json(project);
-  } catch (err: any) {
-    console.error('Failed to create project:', err.message);
-    res.status(400).json({ message: 'Failed to create project', error: err.message });
-  }
+export const updateProject = async (req: AuthRequest, res: Response) => {
+  const project = await Project.findByIdAndUpdate(req.params.id, pick(req.body, FIELDS), {
+    new: true,
+    runValidators: true,
+  });
+  if (!project) return res.status(404).json({ message: 'Project not found' });
+  res.json(project);
 };

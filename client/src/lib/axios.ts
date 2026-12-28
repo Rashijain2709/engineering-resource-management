@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const instance = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  // Same address as the app by default. Set this only if the API is hosted elsewhere.
+  baseURL: process.env.REACT_APP_API_URL || '/api',
 });
 
 instance.interceptors.request.use((config) => {
@@ -15,7 +16,8 @@ instance.interceptors.request.use((config) => {
 instance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isLogin = error.config?.url?.startsWith('/auth/login');
+    if (error.response?.status === 401 && !isLogin) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
@@ -23,5 +25,9 @@ instance.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+/** The server's own message when there is one. */
+export const errorMessage = (err: any, fallback: string): string =>
+  err?.response?.data?.message || fallback;
 
 export default instance;

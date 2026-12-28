@@ -2,7 +2,7 @@ import { useAuth } from "../../store/auth";
 import Layout from "../../components/shared/Layout";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import axios from "../../lib/axios";
+import axios, { errorMessage } from "../../lib/axios";
 
 interface FormData {
   name: string;
@@ -41,13 +41,12 @@ const Profile = () => {
         ...(isEngineer && { skills: data.skills?.split(",").map((s) => s.trim()) }),
       };
 
-      await axios.patch(`/engineers/${user?._id}`, payload); // or `/users/${user._id}` based on route
-      updateUser({ ...user, ...payload }); // update context
+      const res = await axios.patch("/auth/profile", payload);
+      updateUser(res.data);
       setIsEditing(false);
       alert("Profile updated successfully");
     } catch (err) {
-      console.error(err);
-      alert("Failed to update profile");
+      alert(errorMessage(err, "Failed to update profile"));
     }
   };
 

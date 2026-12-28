@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useFetch } from "../../hooks/useFetch";
 import { useAuth } from "../../store/auth";
-import axios from "../../lib/axios";
+import axios, { errorMessage } from "../../lib/axios";
 import Layout from "../../components/shared/Layout";
 import { Assignment, Project, User } from "../../types";
 
@@ -56,8 +56,7 @@ const Assignments = () => {
       setShowForm(false);
       refetch();
     } catch (err) {
-      console.error(err);
-      alert("Failed to create assignment");
+      alert(errorMessage(err, "Failed to create assignment"));
     }
   };
 
@@ -88,12 +87,12 @@ const Assignments = () => {
     <Layout>
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-3xl mx-auto p-6">
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
             <h1 className="text-3xl font-bold border-b-2 border-blue-300 pb-2 text-gray-800">
               Assignments
             </h1>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               {/* Dropdown with icon */}
               <div className="relative w-48">
                 <select

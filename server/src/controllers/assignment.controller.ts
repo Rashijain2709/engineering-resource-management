@@ -1,26 +1,33 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { Assignment } from '../models/Assignment';
+import { AuthRequest } from '../middleware/auth';
+import { pick } from '../utils/pick';
 
-export const getAllAssignments = async (_req: Request, res: Response) => {
-  const assignments = await Assignment.find();
+const FIELDS = ['engineerId', 'projectId', 'allocationPercentage', 'startDate', 'endDate', 'role'];
+
+/** Managers see every assignment; engineers see only their own. */
+export const getAssignments = async (req: AuthRequest, res: Response) => {
+  const filter = req.user!.role === 'manager' ? {} : { engineerId: req.user!.id };
+  const assignments = await Assignment.find(filter)
+    .populate('engineerId', 'name')
+    .populate('projectId', 'name');
   res.json(assignments);
 };
 
-export const createAssignment = async (req: Request, res: Response) => {
-  const assignment = new Assignment(req.body);
-  await assignment.save();
+export const createAssignment = async (req: AuthRequest, res: Response) => {
+  const assignment = await Assignment.create(pick(req.body, FIELDS));
   res.status(201).json(assignment);
 };
 
-export const updateAssignment = async (req: Request, res: Response) => {
-  const assignment = await Assignment.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-  });
-  if (!assignment) return res.status(404).send('Assignment not found');
+export const updateAssignment = async (req: AuthRequest, res: Response) => {
+  const assignment = await Assignment.findById(req.params.id);
+  if (!assignment) return res.status(404).json({ message: 'Assignment not found' });
+  assignment.set(pick(req.body, FIELDS));
+  await assignment.save();
   res.json(assignment);
 };
 
-export const deleteAssignment = async (req: Request, res: Response) => {
+export const deleteAssignment = async (req: AuthRequest, res: Response) => {
   await Assignment.findByIdAndDelete(req.params.id);
   res.status(204).send();
 };

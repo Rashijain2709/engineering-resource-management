@@ -14,7 +14,7 @@ server/node_modules/
 .cursor/
 .cursorrules
 
-# Others
-package-lock.json
-client/package-lock.json
-server/package-lock.json
+# Build output
+client/build/
+server/dist/
+.vercel

@@ -33,7 +33,7 @@ const EngineerDashboard = () => {
     <Layout>
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-3xl mx-auto p-6">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
             <h1 className="text-3xl font-bold border-b-2 border-blue-300 pb-2 text-gray-800">
               My Assignments
             </h1>

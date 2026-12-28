@@ -1,101 +1,39 @@
+import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
+import { connectDb } from '../db';
 import { User } from '../models/User';
 import { Project } from '../models/Project';
 import { Assignment } from '../models/Assignment';
-import bcrypt from 'bcryptjs';
+import { insertSampleData } from './seedData';
 
-dotenv.config();
-mongoose.connect(process.env.MONGO_URI!);
-
+/**
+ * npm run seed             fills an empty database
+ * npm run seed -- --reset  DELETES everything first, then fills it
+ * Set ADMIN_EMAIL and ADMIN_PASSWORD to also create a manager who can make changes.
+ */
 async function seed() {
-  await User.deleteMany({});
-  await Project.deleteMany({});
-  await Assignment.deleteMany({});
+  await connectDb();
 
-  const engineers = await User.insertMany([
-    {
-      email: 'rashi@gmail.com',
-      name: 'Rashi',
-      password: bcrypt.hashSync('password', 10),
-      role: 'engineer',
-      skills: ['React', 'Node.js'],
-      seniority: 'mid',
-      maxCapacity: 100,
-      department: 'Frontend'
-    },
-    {
-      email: 'ashi@gmail.com',
-      name: 'Ashi',
-      password: bcrypt.hashSync('password', 10),
-      role: 'engineer',
-      skills: ['Python', 'Node.js'],
-      seniority: 'senior',
-      maxCapacity: 50,
-      department: 'Backend'
-    },
-    {
-      email: 'riya@gmail.com',
-      name: 'Riya',
-      password: bcrypt.hashSync('password', 10),
-      role: 'engineer',
-      skills: ['React', 'Python'],
-      seniority: 'junior',
-      maxCapacity: 100,
-      department: 'Frontend'
-    },
-    {
-      email: 'anant@gmail.com',
-      name: 'Anant',
-      password: bcrypt.hashSync('password', 10),
-      role: 'manager'
-    }
-  ]);
+  if (process.argv.includes('--reset')) {
+    await Promise.all([User.deleteMany({}), Project.deleteMany({}), Assignment.deleteMany({})]);
+  } else if (await User.exists({})) {
+    throw new Error('The database already has users. To delete everything and start again, run: npm run seed -- --reset');
+  }
 
-  const projects = await Project.insertMany([
-    {
-      name: 'Weblog App',
-      description: 'Build internal tool',
-      startDate: new Date(),
-      endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
-      requiredSkills: ['React', 'Node.js'],
-      teamSize: 3,
-      status: 'active',
-      managerId: engineers[3]._id
-    },
-    {
-      name: 'Pubmed Scraper',
-      description: 'Analyze data with ML',
-      startDate: new Date(),
-      endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)),
-      requiredSkills: ['Python'],
-      teamSize: 2,
-      status: 'planning',
-      managerId: engineers[3]._id
-    }
-  ]);
+  await insertSampleData();
 
-  await Assignment.insertMany([
-    {
-      engineerId: engineers[0]._id,
-      projectId: projects[0]._id,
-      allocationPercentage: 60,
-      startDate: new Date(),
-      endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
-      role: 'Developer'
-    },
-    {
-      engineerId: engineers[1]._id,
-      projectId: projects[1]._id,
-      allocationPercentage: 50,
-      startDate: new Date(),
-      endDate: new Date(new Date().setMonth(new Date().getMonth() + 2)),
-      role: 'Tech Lead'
-    }
-  ]);
-
-  console.log('Seed data inserted');
-  process.exit();
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (ADMIN_EMAIL && ADMIN_PASSWORD) {
+    await User.create({
+      email: ADMIN_EMAIL, name: 'Admin', role: 'manager', password: await bcrypt.hash(ADMIN_PASSWORD, 10),
+    });
+  }
+  console.log('Sample data added');
 }
 
-seed().catch(console.error);
+seed()
+  .catch((err) => {
+    console.error(err.message);
+    process.exitCode = 1;
+  })
+  .finally(() => mongoose.disconnect());

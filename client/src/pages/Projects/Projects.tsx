@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../../store/auth";
 import { useFetch } from "../../hooks/useFetch";
-import axios from "../../lib/axios";
+import axios, { errorMessage } from "../../lib/axios";
 import SkillTags from "../../components/shared/SkillTags";
 import Layout from "../../components/shared/Layout";
 import { Project } from "../../types";
@@ -53,18 +53,17 @@ const Projects = () => {
         requiredSkills: data.requiredSkills.split(",").map((s) => s.trim()),
         status: data.status,
         teamSize: Number(data.teamSize) || 1,
-        managerId: user?._id,
-        startDate: new Date(),
-        endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
       };
-
-      console.log("Submitting payload:", payload);
 
       if (editProject) {
         await axios.patch(`/projects/${editProject._id}`, payload);
         alert("Project updated successfully!");
       } else {
-        await axios.post("/projects", payload);
+        await axios.post("/projects", {
+          ...payload,
+          startDate: new Date(),
+          endDate: new Date(new Date().setMonth(new Date().getMonth() + 1)),
+        });
         alert("Project created successfully!");
       }
 
@@ -73,13 +72,7 @@ const Projects = () => {
       setShowForm(false);
       refetch();
     } catch (err: any) {
-      console.error(
-        "Failed to save project:",
-        err.response?.data || err.message
-      );
-      alert(
-        `Failed to save project: ${err.response?.data?.error || err.message}`
-      );
+      alert(errorMessage(err, "Failed to save project"));
     }
   };
 

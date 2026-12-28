@@ -8,6 +8,7 @@ export interface User {
     maxCapacity?: number;
     currentCapacity?: number;
     department?: string;
+    isDemo?: boolean;
 }
 
 export interface Project {
