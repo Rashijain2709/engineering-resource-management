@@ -21,7 +21,8 @@ export const settingProblems = () =>
   });
 
 export const config = {
-  mongoUri: () => required('MONGO_URI'),
+  // The password can be its own setting, so nobody has to paste it into the middle of the link.
+  mongoUri: () => required('MONGO_URI').replace('<password>', () => encodeURIComponent(required('MONGO_PASSWORD'))),
   jwtSecret: () => required('JWT_SECRET'),
   port: Number(process.env.PORT) || 5001,
   // Only needed when the client is hosted on a different domain.

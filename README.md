@@ -120,7 +120,8 @@ The tests use a temporary in-memory database, never your real one.
 
 Import the repository, keep the root folder, and add two environment variables:
 
-- `MONGO_URI`: the MongoDB connection string
+- `MONGO_URI`: the MongoDB connection string. It can contain `<password>` instead of the real password
+- `MONGO_PASSWORD`: the database password, needed only when the link contains `<password>`
 - `JWT_SECRET`: a long random value, for example from `openssl rand -hex 32`
 
 ---
